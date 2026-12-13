@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id); const enc=new TextEncoder();
 const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const STORAGE_KEY='encrypted-archive:encrypted-key:v1:'+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'');
+const STORAGE_KEY='encrypted-archive:encrypted-key:v1:/encrypted-board'; // Preserve the previously remembered, password-encrypted key across the URL rename.
 const keyFields=['v','spki','salt','iv','ciphertext'];
 function parseKey(raw){
   if(typeof raw!=='string'||raw.length>20000)throw Error('key format');
