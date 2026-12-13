@@ -1,8 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id); const enc=new TextEncoder();
 const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let url=null;
-function lock(){const f=$('archive');f.removeAttribute('src');f.hidden=true;if(url)URL.revokeObjectURL(url);url=null;$('lock').hidden=true;$('panel').hidden=false;$('password').value='';$('key').value='';$('status').textContent='';}
+function lock(){const f=$('archive');f.removeAttribute('srcdoc');f.removeAttribute('src');f.hidden=true;$('lock').hidden=true;$('panel').hidden=false;$('password').value='';$('key').value='';$('status').textContent='';}
 $('lock').addEventListener('click',lock);
 window.addEventListener('pagehide',lock);
 $('unlock').addEventListener('click',async()=>{
@@ -23,8 +22,10 @@ $('unlock').addEventListener('click',async()=>{
     const aes=await crypto.subtle.importKey('raw',aesraw,'AES-GCM',false,['decrypt']);new Uint8Array(aesraw).fill(0);
     const nonce=un64(p.iv);if(nonce.length!==12)throw Error('nonce');
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:nonce,additionalData:enc.encode('board-payload-v1')},aes,un64(p.ciphertext));
-    url=URL.createObjectURL(new Blob([plain],{type:'text/html;charset=utf-8'}));new Uint8Array(plain).fill(0);
-    $('archive').src=url;$('archive').hidden=false;$('lock').hidden=false;$('panel').hidden=true;$('key').value='';$('status').textContent='';
+    const html=new TextDecoder('utf-8',{fatal:true}).decode(plain);new Uint8Array(plain).fill(0);
+    $('archive').srcdoc=html;$('archive').hidden=false;$('lock').hidden=false;$('panel').hidden=true;$('key').value='';$('status').textContent='';
   }catch(e){$('password').value='';$('status').textContent='復号できません。閲覧鍵・パスワード・通信状態をご確認ください。';}finally{btn.disabled=false}
 });
 $('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlock').click()});
+
+
